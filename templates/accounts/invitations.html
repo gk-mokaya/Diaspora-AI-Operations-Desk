@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Admin access</p>
+        <h2>Invite operators and managers</h2>
+        <p class="subtitle">Only admins can send invitations for elevated accounts.</p>
+
+        <div class="invitation-grid">
+            <div class="detail-card">
+                <h3>Send invitation</h3>
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+                    <label>Email</label>
+                    {{ form.email }}
+                    <label>Role</label>
+                    {{ form.role }}
+                    <button type="submit">Send invitation</button>
+                </form>
+            </div>
+            <div class="detail-card">
+                <h3>Recent invitations</h3>
+                <ul class="detail-list">
+                    {% for invite in invitations %}
+                        <li>
+                            {{ invite.email }} - {{ invite.get_role_display }} - {{ invite.get_status_display }}
+                            {% if invite.status == "pending" %}
+                                <br><small>Link: /auth/invite/{{ invite.token }}/</small>
+                            {% endif %}
+                        </li>
+                    {% empty %}
+                        <li>No invitations yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

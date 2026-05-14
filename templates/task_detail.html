@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel detail-layout">
+    <div class="detail-header">
+        <div>
+            <p class="eyebrow">Task Detail</p>
+            <h2>{{ task.task_code }}</h2>
+            <p>{{ task.raw_request }}</p>
+        </div>
+        <a class="back-link" href="/">Back to dashboard</a>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3>Overview</h3>
+            <ul class="detail-list">
+                <li><strong>Intent:</strong> {{ task.intent }}</li>
+                <li><strong>Status:</strong> {{ task.status }}</li>
+                <li><strong>Risk score:</strong> {{ task.risk_score }} ({{ task.risk_level }})</li>
+                <li><strong>AI confidence:</strong> {{ task.ai_confidence }}%</li>
+                <li><strong>Assigned team:</strong> {{ task.assigned_team }}</li>
+                <li><strong>Trust level:</strong> {{ task.customer_trust_level }}</li>
+                <li>
+                    <strong>Submitted by:</strong>
+                    {% if task.created_by %}
+                        {{ task.created_by.get_full_name|default:task.created_by.email }}
+                    {% else %}
+                        Unknown
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+
+        <div class="detail-card">
+            <h3>Risk explanation</h3>
+            <p>{{ task.flagged_reason }}</p>
+            <h4>Risk factors</h4>
+            <ul class="detail-list">
+                {% for factor in task.risk_factors.all %}
+                    <li>{{ factor.factor_name }} - {{ factor.explanation }}</li>
+                {% empty %}
+                    <li>No additional risk factors stored.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="detail-card">
+            <h3>Extracted entities</h3>
+            <ul class="detail-list">
+                {% for entity in task.entities.all %}
+                    <li><strong>{{ entity.entity_key }}:</strong> {{ entity.entity_value }}</li>
+                {% empty %}
+                    <li>No entities extracted.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="detail-card">
+            <h3>Workflow steps</h3>
+            <ol class="detail-list">
+                {% for step in task.steps.all %}
+                    <li>{{ step.step_description }}</li>
+                {% empty %}
+                    <li>No workflow steps generated.</li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <div class="detail-card">
+            <h3>Messages</h3>
+            {% for message in task.messages.all %}
+                <div class="message-block">
+                    <h4>{{ message.message_type|capfirst }}</h4>
+                    <pre>{{ message.message_content }}</pre>
+                </div>
+            {% empty %}
+                <p>No messages generated.</p>
+            {% endfor %}
+        </div>
+
+        <div class="detail-card">
+            <h3>Status history</h3>
+            <ul class="detail-list">
+                {% for entry in task.status_history.all %}
+                    <li>{{ entry.changed_at|date:"M d, Y H:i" }}: {{ entry.old_status|default:"Created" }} → {{ entry.new_status }}</li>
+                {% empty %}
+                    <li>No status history yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="detail-card">
+            <h3>Timeline</h3>
+            <ul class="detail-list">
+                {% for item in task.timeline_events.all %}
+                    <li>{{ item.timestamp|date:"M d, Y H:i" }}: {{ item.event }}{% if item.detail %} - {{ item.detail }}{% endif %}</li>
+                {% empty %}
+                    <li>No timeline events stored.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+{{ task_data|json_script:"task-data" }}
+{% endblock %}

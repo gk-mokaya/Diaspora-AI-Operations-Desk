@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Sign in</p>
+        <h2>Welcome back</h2>
+        <p class="subtitle">Use your email and password to access the operations desk.</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <label>Email</label>
+            {{ form.email }}
+            <label>Password</label>
+            {{ form.password }}
+            <button type="submit">Log in</button>
+        </form>
+
+        <p class="auth-switch"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+        <p class="auth-switch">No account yet? <a href="{% url 'accounts:register' %}">Create one</a></p>
+    </div>
+</section>
+{% endblock %}

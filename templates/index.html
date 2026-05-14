@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-banner panel">
+    <div class="hero-copy">
+        <p class="eyebrow">Operations console</p>
+        {% if show_management %}
+            <h2>Turn diaspora messages into structured, trackable work.</h2>
+        {% else %}
+            <h2>Submit a request and track your support journey.</h2>
+        {% endif %}
+        <p class="hero-text">
+            One natural-language request becomes an assigned task, a risk score, a workflow, and three customer-ready messages.
+        </p>
+        <div class="hero-subline">
+            {% if show_management %}
+                <span class="role-badge">Operations mode</span>
+                <span class="role-badge">Full task visibility</span>
+            {% else %}
+                <span class="role-badge">Customer portal</span>
+                <span class="role-badge">Your own requests only</span>
+            {% endif %}
+        </div>
+        <div class="hero-pills">
+            <span class="pill">Structured AI extraction</span>
+            <span class="pill">Deterministic risk scoring</span>
+            <span class="pill">Audit trail</span>
+        </div>
+    </div>
+    <div class="hero-metrics">
+        <div class="metric-card">
+            <span>Total</span>
+            <strong id="total-tasks">{{ summary.total_tasks }}</strong>
+        </div>
+        <div class="metric-card">
+            <span>High Risk</span>
+            <strong id="high-risk-tasks">{{ summary.high_risk_tasks }}</strong>
+        </div>
+        <div class="metric-card">
+            <span>Avg AI Conf.</span>
+            <strong id="avg-confidence">{{ summary.avg_confidence }}</strong>
+        </div>
+        <div class="metric-card">
+            <span>Trusted</span>
+            <strong id="trusted-tasks">{{ summary.trusted_tasks }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="hero-grid">
+    <div class="panel accent">
+        <div class="section-header tight">
+            <div>
+                <h2>Submit a request</h2>
+                <p>Use the exact language a customer would send on WhatsApp.</p>
+            </div>
+        </div>
+        <div class="sample-strip">
+            <button type="button" class="sample-chip" data-sample="Please send KES 20,000 to my mother in Eldoret urgently.">Money transfer</button>
+            <button type="button" class="sample-chip" data-sample="Please verify my land title deed for the plot in Karen.">Document verification</button>
+            <button type="button" class="sample-chip" data-sample="Can someone clean my apartment in Westlands on Friday?">Service hire</button>
+        </div>
+        <form id="request-form" class="request-form">
+            <label for="raw_request">Describe the request</label>
+            <textarea id="raw_request" name="raw_request" rows="5" placeholder="Please send KES 20,000 to my mother in Eldoret urgently."></textarea>
+            <label class="checkbox">
+                <input type="checkbox" id="returning_customer" name="returning_customer">
+                Returning customer
+            </label>
+            <button type="submit">Create Task</button>
+        </form>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><span>Pending</span><strong id="pending-tasks">{{ summary.pending_tasks }}</strong></div>
+        <div class="stat-card"><span>In Progress</span><strong id="in-progress-tasks">{{ summary.in_progress_tasks }}</strong></div>
+        <div class="stat-card"><span>Completed</span><strong id="completed-tasks">{{ summary.completed_tasks }}</strong></div>
+        <div class="stat-card stat-card-highlight">
+            <span>Customer Trust</span>
+            <strong>{{ summary.trusted_tasks }}</strong>
+            <small>Trusted customer tasks</small>
+        </div>
+    </div>
+</section>
+
+{% if show_management %}
+<section class="panel">
+    <div class="section-header">
+        <div>
+            <h2>Operations Dashboard</h2>
+            <p>Every task is stored with its extracted data, workflow, messages, assignment, and status history.</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="task-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Intent</th>
+                    <th>Risk</th>
+                    <th>Confidence</th>
+                    <th>Team</th>
+                    <th>Trust</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="task-table-body">
+                {% for task in tasks %}
+                <tr data-task-id="{{ task.id }}">
+                    <td><a href="/tasks/{{ task.id }}/">{{ task.task_code }}</a></td>
+                    <td>{{ task.intent }}</td>
+                    <td><span class="pill pill-{{ task.risk_level|lower }}">{{ task.risk_score }} / {{ task.risk_level }}</span></td>
+                    <td>{{ task.ai_confidence }}%</td>
+                    <td>{{ task.assigned_team }}</td>
+                    <td><span class="pill">{{ task.customer_trust_level }}</span></td>
+                    <td><span class="pill">{{ task.status }}</span></td>
+                    <td>{{ task.created_at|date:"M d, Y H:i" }}</td>
+                    <td class="actions">
+                        <button type="button" class="ghost-btn" data-status="Pending">Pending</button>
+                        <button type="button" class="ghost-btn" data-status="In Progress">Progress</button>
+                        <button type="button" class="ghost-btn" data-status="Completed">Done</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-state">No tasks yet. Create the first request to populate the dashboard.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel footer-note">
+    <h3>What makes this strong in the interview</h3>
+    <p>
+        The app is explainable end to end: request intake, AI parsing, risk logic, team assignment, workflow steps, message generation, and status history all live in one traceable system.
+    </p>
+</section>
+{% else %}
+<section class="panel">
+    <div class="section-header">
+        <div>
+            <h2>My Requests</h2>
+            <p>Your submitted requests and current support status.</p>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="task-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Intent</th>
+                    <th>Risk</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Open</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ task.task_code }}</td>
+                    <td>{{ task.intent }}</td>
+                    <td><span class="pill pill-{{ task.risk_level|lower }}">{{ task.risk_score }} / {{ task.risk_level }}</span></td>
+                    <td><span class="pill">{{ task.status }}</span></td>
+                    <td>{{ task.created_at|date:"M d, Y H:i" }}</td>
+                    <td><a href="/tasks/{{ task.id }}/">View</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state">You have not submitted any requests yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Invitation unavailable</p>
+        <h2>This invitation is no longer valid</h2>
+        <p class="subtitle">The link may have expired, been revoked, or already used.</p>
+        <p class="auth-switch"><a href="{% url 'accounts:login' %}">Return to login</a></p>
+    </div>
+</section>
+{% endblock %}

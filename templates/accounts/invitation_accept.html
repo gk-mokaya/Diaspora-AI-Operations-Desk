@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Invitation</p>
+        <h2>Accept your Vunoh invitation</h2>
+        <p class="subtitle">Invited email: {{ invitation.email }} | Role: {{ invitation.get_role_display }}</p>
+
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div>
+                    <label>First name</label>
+                    {{ form.first_name }}
+                </div>
+                <div>
+                    <label>Last name</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+            <label>Phone number</label>
+            {{ form.phone_number }}
+            <label>Company name</label>
+            {{ form.company_name }}
+            <div class="form-grid">
+                <div>
+                    <label>Password</label>
+                    {{ form.password1 }}
+                </div>
+                <div>
+                    <label>Confirm password</label>
+                    {{ form.password2 }}
+                </div>
+            </div>
+            <button type="submit">Accept invitation</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

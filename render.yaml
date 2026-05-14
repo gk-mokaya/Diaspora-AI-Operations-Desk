@@ -1,0 +1,20 @@
+databases:
+  - name: vunoh-diaspora-ai-db
+    plan: free
+
+services:
+  - type: web
+    name: vunoh-diaspora-ai-operations-desk
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vunoh-diaspora-ai-db
+          property: connectionString
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: vunoh-diaspora-ai-operations-desk.onrender.com

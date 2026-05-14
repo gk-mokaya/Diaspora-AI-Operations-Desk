@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Create account</p>
+        <h2>Join the operations desk</h2>
+        <p class="subtitle">Register a customer, operator, or manager account.</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div><label>First name</label>{{ form.first_name }}</div>
+                <div><label>Last name</label>{{ form.last_name }}</div>
+            </div>
+            <label>Email</label>
+            {{ form.email }}
+            <label>Phone number</label>
+            {{ form.phone_number }}
+            <label>Company name</label>
+            {{ form.company_name }}
+            <div class="form-grid">
+                <div><label>Password</label>{{ form.password1 }}</div>
+                <div><label>Confirm password</label>{{ form.password2 }}</div>
+            </div>
+            <button type="submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

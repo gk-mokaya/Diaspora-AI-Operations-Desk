@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vunoh Diaspora AI Operations Desk</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <p class="eyebrow">Vunoh Global</p>
+            <h1>Vunoh Diaspora AI Operations Desk</h1>
+            <p class="subtitle">AI-powered diaspora workflow, risk intelligence, and task orchestration.</p>
+            {% if user.is_authenticated %}
+                <div class="hero-subline">
+                    <span class="role-badge">Signed in as {{ user.get_full_name|default:user.email }}</span>
+                    <span class="role-badge">Role: {{ user.get_role_display|default:user.role }}</span>
+                </div>
+            {% endif %}
+        </div>
+        <nav class="topbar-nav">
+            {% if user.is_authenticated %}
+                <a href="{% url 'home' %}">Portal</a>
+                {% if user.is_staff or user.is_superuser or user.role == 'operator' or user.role == 'manager' or user.role == 'admin' %}
+                    <a href="{% url 'dashboard' %}">Ops Dashboard</a>
+                {% endif %}
+                <a href="{% url 'accounts:profile' %}">Profile</a>
+                {% if user.is_superuser or user.role == 'admin' %}
+                    <a href="{% url 'accounts:invitations' %}">Invitations</a>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-button">Logout</button>
+                </form>
+                <a href="/admin/">Admin</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Login</a>
+                <a href="{% url 'accounts:register' %}">Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+        <div class="message-stack">
+            {% for message in messages %}
+                <div class="flash flash-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

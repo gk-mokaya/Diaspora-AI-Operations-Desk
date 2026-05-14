@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-card panel">
+        <p class="eyebrow">Profile</p>
+        <h2>Your account</h2>
+        <p class="subtitle">Manage your account details and password.</p>
+
+        {% if form.non_field_errors %}
+        <div class="form-errors">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div><label>First name</label>{{ form.first_name }}</div>
+                <div><label>Last name</label>{{ form.last_name }}</div>
+            </div>
+            <label>Email</label>
+            {{ form.email }}
+            <label>Phone number</label>
+            {{ form.phone_number }}
+            <label>Company name</label>
+            {{ form.company_name }}
+            <label>Role</label>
+            <input type="text" value="{{ user.get_role_display }}" readonly>
+            <button type="submit">Save changes</button>
+        </form>
+
+        <div class="auth-actions">
+            <a class="ghost-btn" href="{% url 'accounts:password_change' %}">Change password</a>
+            <a class="ghost-btn" href="{% url 'accounts:logout' %}">Logout</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
